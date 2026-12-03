@@ -1,9 +1,25 @@
 <nav id="desktop-nav" style="position: fixed; top: 0; right: 0; padding: 28px 40px; z-index: 20; display: flex; gap: 32px; align-items: center; transition: opacity 0.3s ease;">
   <a href="#how-it-works" style="font-family: var(--font-sans); font-size: 13px; letter-spacing: 0.2em; text-transform: uppercase; transition: color 0.2s;">How It Works</a>
-  <a href="https://gaukauth.com?from=gaukreceipts.com&next=/" style="font-family: var(--font-sans); font-size: 13px; letter-spacing: 0.2em; text-transform: uppercase; transition: color 0.2s;">Log In</a>
+  <a class="nav-pill" href="https://gaukauth.com?from=gaukreceipts.com&next=/">Log In</a>
 </nav>
 
 <style>
+  .nav-pill {
+    display: inline-block;
+    padding: 10px 22px;
+    border-radius: 999px;
+    background: var(--color-sage);
+    color: var(--color-text);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    line-height: 1;
+    transition: background 0.2s;
+  }
+  .nav-pill:hover { background: var(--color-sage-light); color: var(--color-text); }
+  .nav-pill:focus-visible { outline: 2px solid var(--color-text); outline-offset: 3px; }
   @media (max-width: 640px) {
     #desktop-nav { display: none !important; }
   }
