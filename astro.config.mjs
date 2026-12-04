@@ -2,7 +2,6 @@
 import { defineConfig } from 'astro/config';
 import cloudflare from '@astrojs/cloudflare';
 import node from '@astrojs/node';
-import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 
 const adapter = process.env.CF_PAGES
@@ -13,7 +12,6 @@ export default defineConfig({
   output: 'server',
   adapter,
   site: 'https://gaukreceipts.com',
-  integrations: [sitemap()],
   vite: {
     plugins: [tailwindcss()],
     build: {
