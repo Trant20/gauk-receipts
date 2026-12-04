@@ -1,0 +1,187 @@
+---
+/**
+ * DeskScene.astro
+ * "Receipt, please." A first-person scene at a shop desk. The picture (saved in GMC: Receipts > Settings > Hero) shows the
+ * assistant across an empty counter. As the visitor scrolls, the camera eases in, a phone rises into the bottom of the frame,
+ * the vault search types "kettle", the receipt appears and its details light up one by one. The words are captions over the
+ * picture. A pure function of scroll position in a pinned stage, like "How it works".
+ * The phone screen is real page text in the site accent colour. The shop and receipt are the made-up ones used further down.
+ * Without a saved picture the whole section is left out. With reduced motion, or without script, it shows the finished frame.
+ * Copy only claims what the vault does: it reads and files the receipt, it is searchable, and it suggests a warranty length.
+ */
+import { loadDeskScene } from '../lib/desk-load';
+
+const scene = await loadDeskScene(Astro.request);
+const fields = [
+  { key: 'Shop', value: 'Brightwave Home' },
+  { key: 'Date', value: '12 Oct 2026' },
+  { key: 'Total paid', value: '$168.00' },
+  { key: 'Suggested warranty', value: '2 years' },
+];
+---
+
+{scene.image && (
+  <section id="desk" class="ds" aria-labelledby="ds-title">
+    <div class="ds__head">
+      <h2 id="ds-title" class="ds__h">Receipt, please.</h2>
+      <p class="ds__sub">Show it on your phone.</p>
+    </div>
+
+    <div class="ds__track" id="ds-track">
+      <div class="ds__stage" id="ds-stage">
+        <div class="ds__bg" id="ds-bg">
+          <picture>
+            {scene.imageMobile && <source media="(max-width: 899px)" srcset={scene.imageMobile} />}
+            <img src={scene.image} alt="A shop assistant behind a counter, waiting to see a receipt." loading="lazy" decoding="async" />
+          </picture>
+        </div>
+        <div class="ds__shade" aria-hidden="true"></div>
+
+        <p class="ds__cap" id="ds-cap-a">Have you got the receipt?</p>
+        <p class="ds__cap ds__cap--b" id="ds-cap-b">Right, let me see it.</p>
+
+        <div class="ds__phone" id="ds-phone" aria-hidden="true">
+          <div class="ds__bezel">
+            <div class="ds__screen">
+              <p class="ds__app">Your vault</p>
+              <div class="ds__search"><span id="ds-typed">kettle</span><i class="ds__caret" id="ds-caret"></i></div>
+              <div class="ds__card" id="ds-card">
+                <p class="ds__item"><span>Kettle 1.7L</span><span>$89.00</span></p>
+                <div class="ds__rows">
+                  {fields.map((f, i) => (
+                    <p class="ds__row is-on" data-f={i}><span>{f.key}</span><b>{f.value}</b></p>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <p class="ds__copy">
+      When something breaks, the shop asks for proof of purchase. Every receipt you photograph is read and filed in your vault,
+      so you can search for the kettle and see the shop, the date, the total and the suggested warranty length in seconds.
+    </p>
+  </section>
+)}
+
+<style is:global>
+  .ds { position: relative; padding: clamp(72px, 10vw, 140px) 0 clamp(56px, 8vw, 110px); }
+  .ds__head { max-width: 1320px; margin: 0 auto; padding: 0 clamp(20px, 5vw, 56px); margin-bottom: clamp(28px, 4vw, 52px); }
+  .ds__h { font-size: clamp(34px, 5vw, 72px); line-height: 0.96; font-weight: 800; letter-spacing: -0.045em; text-wrap: balance; }
+  .ds__sub { margin-top: 14px; font-size: clamp(19px, 2vw, 28px); line-height: 1.3; font-weight: 500; letter-spacing: -0.015em; color: var(--on-ground-2); }
+  .ds__copy { max-width: 62ch; margin: clamp(28px, 4vw, 52px) auto 0; padding: 0 clamp(20px, 5vw, 56px); font-size: 17px; line-height: 1.55; color: var(--on-ground-2); text-wrap: pretty; }
+
+  /* The finished frame: shown with reduced motion or no script, and what the script animates towards */
+  .ds__stage { position: relative; overflow: hidden; height: min(82vh, 760px); height: min(82svh, 760px); background: var(--ground-2); }
+  .ds__bg { position: absolute; inset: 0; transform-origin: 50% 32%; transform: scale(1.14); will-change: transform; }
+  .ds__bg img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+  .ds__shade { position: absolute; inset: 0; pointer-events: none;
+    background:
+      linear-gradient(to bottom, var(--ground) 0, transparent 12%, transparent 80%, var(--ground) 100%),
+      linear-gradient(to right, color-mix(in srgb, var(--ground) 62%, transparent) 0, transparent 46%); }
+  .ds__cap { position: absolute; left: clamp(20px, 6vw, 96px); top: 18%; max-width: 12ch; font-size: clamp(30px, 4.2vw, 64px); line-height: 1; font-weight: 800; letter-spacing: -0.035em; color: var(--on-ground); text-wrap: balance; opacity: 0; text-shadow: 0 2px 24px rgba(0, 0, 0, 0.45); }
+  .ds__cap--b { opacity: 1; }
+
+  .ds__phone { position: absolute; left: 50%; bottom: 0; width: min(26vw, 300px, 32vh); width: min(26vw, 300px, 32svh); aspect-ratio: 9 / 19; container-type: inline-size; transform: translate(-50%, 30%); will-change: transform; filter: drop-shadow(0 24px 40px rgba(0, 0, 0, 0.55)); }
+  .ds__bezel { width: 100%; height: 100%; padding: 3.2cqw; border-radius: 13cqw; background: #0a0a0b; box-shadow: inset 0 0 0 0.6cqw #2b2b2f; }
+  .ds__screen { width: 100%; height: 100%; border-radius: 10cqw; background: var(--paper); color: var(--ink); padding: 9cqw 6cqw 6cqw; overflow: hidden; display: flex; flex-direction: column; gap: 4cqw; font-size: 4.4cqw; }
+  .ds__app { font-weight: 800; font-size: 6cqw; letter-spacing: -0.03em; }
+  .ds__search { display: flex; align-items: center; gap: 0.6cqw; padding: 3cqw 3.5cqw; border: 0.5cqw solid var(--line-on-paper); border-radius: 3cqw; background: var(--paper-2); font-weight: 600; min-height: 11cqw; }
+  .ds__caret { display: none; width: 0.6cqw; height: 5.4cqw; background: var(--ink); }
+  .ds__card { display: flex; flex-direction: column; gap: 3cqw; padding: 4cqw; border-radius: 3cqw; background: var(--paper-2); box-shadow: 0 0 0 0.5cqw var(--line-on-paper); }
+  .ds__item { display: flex; justify-content: space-between; gap: 3cqw; font-family: var(--font-print); font-size: 3.8cqw; padding-bottom: 3cqw; border-bottom: 0.5cqw dashed var(--line-on-paper); }
+  .ds__rows { display: flex; flex-direction: column; gap: 1.6cqw; }
+  .ds__row { display: flex; justify-content: space-between; align-items: baseline; gap: 3cqw; padding: 1.8cqw 2cqw; margin: 0 -2cqw; border-radius: 1.6cqw; line-height: 1.2; transition: background-color 0.35s ease; }
+  .ds__row span { color: var(--ink-3); }
+  .ds__row b { font-weight: 700; text-align: right; }
+  .ds__row.is-on { background: color-mix(in srgb, var(--accent) 24%, transparent); }
+
+  /* Live: the script pins the stage in a tall section and drives it from scroll */
+  .ds--live .ds__track { height: 330vh; }
+  .ds--live .ds__stage { position: sticky; top: 0; height: 100vh; height: 100svh; }
+  @media (max-width: 899px) {
+    .ds--live .ds__track { height: 290vh; }
+    .ds__stage { height: min(86svh, 720px); }
+    .ds__bg { transform-origin: 50% 28%; }
+    .ds__shade { background:
+      linear-gradient(to bottom, var(--ground) 0, transparent 10%, transparent 78%, var(--ground) 100%),
+      linear-gradient(to bottom, color-mix(in srgb, var(--ground) 55%, transparent) 0, transparent 34%); }
+    .ds__cap { left: 20px; right: 20px; top: 11svh; max-width: none; font-size: clamp(28px, 8.4vw, 44px); }
+    .ds__phone { width: min(62vw, 300px); }
+  }
+</style>
+
+<script is:inline>
+(function () {
+  function init() {
+    var sec = document.getElementById('desk');
+    if (!sec) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;   // the finished frame stays
+    var track = document.getElementById('ds-track'), bg = document.getElementById('ds-bg'), phone = document.getElementById('ds-phone');
+    var capA = document.getElementById('ds-cap-a'), capB = document.getElementById('ds-cap-b');
+    var typed = document.getElementById('ds-typed'), caret = document.getElementById('ds-caret'), card = document.getElementById('ds-card');
+    var rows = [].slice.call(sec.querySelectorAll('.ds__row'));
+    var word = 'kettle', cur = -1, goal = 0, running = false, lastN = -1, lastRows = -1;
+
+    function clamp(v, a, b) { return Math.min(b, Math.max(a, v)); }
+    function seg(p, a, b) { return clamp((p - a) / (b - a), 0, 1); }
+    function out(t) { return 1 - Math.pow(1 - t, 3); }
+    function inOut(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+
+    function frame(p) {
+      // The camera eases in across the whole scene
+      bg.style.transform = 'scale(' + (1 + 0.14 * inOut(seg(p, 0.06, 0.92))).toFixed(4) + ')';
+
+      // First line fades in, then gives way to the reply
+      var a = out(seg(p, 0.03, 0.14)) * (1 - out(seg(p, 0.5, 0.6)));
+      capA.style.opacity = a.toFixed(3);
+      capA.style.transform = 'translateY(' + ((1 - out(seg(p, 0.03, 0.14))) * 14).toFixed(1) + 'px)';
+
+      // The phone rises from the bottom edge, levels out and settles. No bounce.
+      var r = out(seg(p, 0.16, 0.52));
+      phone.style.transform = 'translate(-50%, ' + (125 - 95 * r).toFixed(2) + '%) rotate(' + (7 * (1 - r)).toFixed(2) + 'deg) scale(' + (0.94 + 0.06 * r + 0.03 * inOut(seg(p, 0.52, 0.95))).toFixed(4) + ')';
+
+      // The word types into the vault search
+      var n = Math.floor(word.length * seg(p, 0.52, 0.64) + 0.0001);
+      if (n !== lastN) { typed.textContent = word.slice(0, n); lastN = n; }
+      caret.style.display = (p > 0.5 && p < 0.7) ? 'inline-block' : 'none';
+
+      // The receipt appears, then its details light up one by one
+      var c = out(seg(p, 0.64, 0.72));
+      card.style.opacity = c.toFixed(3);
+      card.style.transform = 'translateY(' + ((1 - c) * 18).toFixed(1) + 'px)';
+      var on = 0;
+      for (var i = 0; i < rows.length; i++) if (p >= 0.73 + i * 0.045) on = i + 1;
+      if (on !== lastRows) { rows.forEach(function (el, i) { el.classList.toggle('is-on', i < on); }); lastRows = on; }
+
+      var b = out(seg(p, 0.76, 0.87));
+      capB.style.opacity = b.toFixed(3);
+      capB.style.transform = 'translateY(' + ((1 - b) * 14).toFixed(1) + 'px)';
+    }
+
+    // The scroll position is smoothed a little, so a flick of the wheel glides instead of jumping
+    function tick() {
+      cur += (goal - cur) * 0.16;
+      if (Math.abs(goal - cur) < 0.0004) { cur = goal; running = false; }
+      frame(cur);
+      if (running) requestAnimationFrame(tick);
+    }
+    function read() {
+      var r = track.getBoundingClientRect();
+      var total = r.height - window.innerHeight;
+      goal = total > 0 ? clamp(-r.top / total, 0, 1) : 0;
+      if (cur < 0) cur = goal;
+      if (!running) { running = true; requestAnimationFrame(tick); }
+    }
+
+    sec.classList.add('ds--live');
+    window.addEventListener('scroll', read, { passive: true });
+    window.addEventListener('resize', read);
+    read();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+</script>
