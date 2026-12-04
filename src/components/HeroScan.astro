@@ -1,0 +1,56 @@
+---
+/**
+ * HeroScan.astro
+ * The top of the landing page: the headline and line under it (text from GMC), a few short reassurances, and the scanner.
+ * Text comes from GMC (Receipts > Settings > Hero); page-copy.ts holds the defaults.
+ */
+import ReceiptScanner from './ReceiptScanner.astro';
+import { loadPageCopy } from '../lib/page-copy-load';
+
+const copy = await loadPageCopy(Astro.request);
+---
+
+<main id="top" class="hs">
+  <div id="hero-content" class="hs__copy">
+    <h1 class="hs__h">{copy.hero_headline}</h1>
+    <p class="hs__sub">{copy.hero_subtext}</p>
+    <ul class="hs__ticks">
+      <li>Free to try</li>
+      <li>No card needed</li>
+      <li>Location data removed</li>
+    </ul>
+  </div>
+  <div id="upload-widget" class="hs__scan">
+    <ReceiptScanner />
+  </div>
+</main>
+
+<style is:global>
+  .hs {
+    position: relative; z-index: 1;
+    min-height: 100vh; min-height: 100svh;
+    padding: clamp(96px, 14vh, 150px) clamp(20px, 5vw, 56px) clamp(72px, 10vh, 120px);
+    max-width: 1320px; margin: 0 auto;
+    display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+    column-gap: clamp(32px, 6vw, 96px); align-items: center;
+  }
+  .hs__h {
+    font-size: clamp(46px, 7.6vw, 116px); line-height: 0.92; font-weight: 800; letter-spacing: -0.045em;
+    text-wrap: balance; max-width: 9ch;
+  }
+  .hs__sub { margin-top: clamp(20px, 3vw, 36px); font-size: clamp(19px, 2vw, 28px); line-height: 1.3; font-weight: 500; letter-spacing: -0.015em; color: var(--on-ground-2); max-width: 22ch; text-wrap: balance; }
+  .hs__ticks { margin-top: clamp(24px, 3.4vw, 40px); display: flex; flex-wrap: wrap; gap: 10px 22px; font-family: var(--font-print); font-size: 13px; color: var(--on-ground-2); }
+  .hs__ticks li { display: inline-flex; align-items: center; gap: 8px; }
+  .hs__ticks li::before { content: ''; flex: none; width: 14px; height: 14px; background: var(--accent); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2 7.5l3.2 3.2L12 3.5' fill='none' stroke='black' stroke-width='2.2'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2 7.5l3.2 3.2L12 3.5' fill='none' stroke='black' stroke-width='2.2'/%3E%3C/svg%3E") center / contain no-repeat; }
+  .hs__scan { min-width: 0; }
+  /* Once a scan has printed the right side grows tall, so the headline stays put at the top of the screen */
+  @media (min-width: 900px) {
+    .hs--result { align-items: start; }
+    .hs--result .hs__copy { position: sticky; top: clamp(96px, 18vh, 180px); }
+  }
+  @media (max-width: 899px) {
+    .hs { grid-template-columns: minmax(0, 1fr); row-gap: 40px; align-items: start; min-height: 0; padding-top: clamp(84px, 12vh, 120px); }
+    .hs__h { max-width: none; }
+    .hs__sub { max-width: none; }
+  }
+</style>

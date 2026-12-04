@@ -1,0 +1,35 @@
+---
+/**
+ * SiteFooter.astro
+ * Page footer. The legal pages live on the GAUK Media preferences site, not on this one. Addresses are in page-copy.ts.
+ */
+import { PRIVACY_URL, TERMS_URL, CONTACT_URL } from '../lib/page-copy';
+---
+
+<footer class="sf">
+  <div class="sf__inner">
+    <div>
+      <p class="sf__name">GAUK Receipts</p>
+      <p class="sf__tag">Keep the proof.</p>
+    </div>
+    <nav class="sf__links" aria-label="Legal and contact">
+      <a href={PRIVACY_URL} rel="noopener">Privacy</a>
+      <a href={TERMS_URL} rel="noopener">Terms</a>
+      <a href={CONTACT_URL} rel="noopener">Contact</a>
+    </nav>
+  </div>
+  <p class="sf__copy">&copy; 2026 GAUK Receipts</p>
+</footer>
+
+<style is:global>
+  .sf { position: relative; z-index: 1; background: var(--ground); border-top: 1px solid var(--line-on-ground); padding: clamp(36px, 6vh, 64px) clamp(20px, 5vw, 56px); color: var(--on-ground-2); }
+  .sf__inner { max-width: 1320px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 24px 48px; }
+  .sf__name { font-size: 22px; font-weight: 800; letter-spacing: -0.03em; color: var(--on-ground); }
+  .sf__tag { margin-top: 4px; font-size: 16px; }
+  .sf__links { display: flex; flex-wrap: wrap; gap: 8px 28px; }
+  .sf__links a { font-size: 16px; font-weight: 600; text-underline-offset: 4px; color: var(--on-ground-2); }
+  .sf__links a:hover { color: var(--on-ground); }
+  .sf__links a:focus-visible { outline: 3px solid var(--on-ground); outline-offset: 4px; }
+  .sf__copy { max-width: 1320px; margin: clamp(24px, 4vh, 40px) auto 0; font-family: var(--font-print); font-size: 12px; color: var(--on-ground-3); }
+  @media (max-width: 640px) { .sf { padding-bottom: 96px; } }
+</style>

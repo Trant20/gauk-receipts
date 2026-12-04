@@ -1,0 +1,63 @@
+---
+/**
+ * Faq.astro
+ * Landing page questions on a paper strip. Every answer is real text in the page (the accordion is plain details elements, no script),
+ * so search engines and AI tools can read all of it. The same text is also given to them as FAQ data.
+ * Text comes from GMC (Receipts > Settings > Hero > FAQ); page-copy.ts holds the defaults.
+ */
+import { loadPageCopy } from '../lib/page-copy-load';
+import { linkSegments, plainAnswer, CONTACT_URL } from '../lib/page-copy';
+
+const copy = await loadPageCopy(Astro.request);
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: copy.items.map(it => ({
+    '@type': 'Question',
+    name: it.q,
+    acceptedAnswer: { '@type': 'Answer', text: plainAnswer(it.a) },
+  })),
+};
+const ldJson = JSON.stringify(ld).replace(/</g, '\\u003c');
+---
+
+<section id="faq" class="faq paper" aria-labelledby="faq-title">
+  <div class="faq__inner">
+    <div class="faq__head">
+      <h2 id="faq-title" class="faq__h">{copy.faq_heading}</h2>
+      <p class="faq__more">Something else? <a href={CONTACT_URL} rel="noopener">Contact us</a></p>
+    </div>
+    <div class="faq__list">
+      {copy.items.map((it, i) => (
+        <details class="faq__item" open={i === 0}>
+          <summary class="faq__q"><span>{it.q}</span></summary>
+          <p class="faq__a">{linkSegments(it.a).map(s => s.href ? <a href={s.href} rel="noopener">{s.text}</a> : s.text)}</p>
+        </details>
+      ))}
+    </div>
+  </div>
+  <script is:inline type="application/ld+json" set:html={ldJson} />
+</section>
+
+<style is:global>
+  .faq { padding: clamp(72px, 10vw, 140px) clamp(20px, 5vw, 56px); }
+  .faq__inner { max-width: 1320px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); column-gap: clamp(32px, 6vw, 96px); align-items: start; }
+  .faq__head { position: sticky; top: clamp(24px, 6vh, 72px); }
+  .faq__h { font-size: clamp(36px, 5vw, 72px); line-height: 0.96; font-weight: 800; letter-spacing: -0.045em; max-width: 8ch; }
+  .faq__more { margin-top: clamp(16px, 2.4vw, 28px); font-size: clamp(16px, 1.4vw, 19px); color: var(--ink-2); }
+  .faq__more a, .faq__a a { text-underline-offset: 3px; font-weight: 600; }
+  .faq__list { border-top: 2px solid var(--ink); }
+  .faq__item { border-bottom: 2px dashed var(--line-on-paper); }
+  .faq__q { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: clamp(18px, 2.2vw, 28px) 0; font-size: clamp(19px, 2vw, 28px); font-weight: 700; letter-spacing: -0.03em; line-height: 1.15; }
+  .faq__q::-webkit-details-marker { display: none; }
+  .faq__q::after { content: ''; flex: none; width: 16px; height: 16px; background: linear-gradient(var(--ink), var(--ink)) center / 100% 2.5px no-repeat, linear-gradient(var(--ink), var(--ink)) center / 2.5px 100% no-repeat; transition: transform 0.25s ease; }
+  .faq__item[open] .faq__q::after { transform: rotate(45deg); }
+  .faq__q:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
+  .faq__a { padding: 0 clamp(0px, 4vw, 56px) clamp(20px, 2.6vw, 32px) 0; font-size: clamp(16px, 1.4vw, 19px); line-height: 1.6; max-width: 60ch; color: var(--ink-2); }
+  @media (max-width: 899px) {
+    .faq__inner { grid-template-columns: minmax(0, 1fr); row-gap: 32px; }
+    .faq__head { position: static; }
+    .faq__h { max-width: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { .faq__q::after { transition: none; } }
+</style>

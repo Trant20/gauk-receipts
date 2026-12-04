@@ -1,0 +1,66 @@
+---
+/**
+ * Landing.astro
+ * Page shell for the Receipts landing page: head tags (title, description, canonical, sharing, structured data),
+ * fonts, the site accent colour from GMC, the nav, the phone tab bar, and the page content.
+ */
+import '../styles/receipt.css';
+import SiteNav from '../components/SiteNav.astro';
+import MobileBar from '../components/MobileBar.astro';
+import { accentVars } from '../lib/accent';
+import { SITE_NAME, SITE_URL } from '../lib/constants';
+
+interface Props {
+  title: string;
+  description: string;
+  accent: string;
+  image?: string;
+  jsonLd?: object[];
+  noindex?: boolean;
+}
+
+const { title, description, accent, image = '/og.png', jsonLd = [], noindex = false } = Astro.props;
+const canonical = new URL(Astro.url.pathname, SITE_URL).toString();
+const imageUrl = new URL(image, SITE_URL).toString();
+const ldJson = jsonLd.map(o => JSON.stringify(o).replace(/</g, '\\u003c'));
+---
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="generator" content={Astro.generator} />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  {noindex && <meta name="robots" content="noindex" />}
+
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#161618" />
+  <link rel="icon" type="image/png" href="/favicon.png" />
+
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content={SITE_NAME} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:image" content={imageUrl} />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content={title} />
+  <meta name="twitter:description" content={description} />
+  <meta name="twitter:image" content={imageUrl} />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" />
+
+  <style is:inline set:html={accentVars(accent)}></style>
+  {ldJson.map(j => <script is:inline type="application/ld+json" set:html={j} />)}
+</head>
+<body>
+  <SiteNav />
+  <slot />
+  <MobileBar />
+</body>
+</html>

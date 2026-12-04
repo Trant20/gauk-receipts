@@ -1,0 +1,60 @@
+/* receipt.css: tokens and base for the Receipts landing page.
+   The page is one long till receipt: dark ground, paper strips with torn edges, printed text in a monospace face.
+   --accent and --accent-ink are set on the page from the site accent colour in GMC (Landing.astro), these are only the fallback. */
+:root {
+  --ground:          #161618;
+  --ground-2:        #1f1f22;
+  --line-on-ground:  rgba(241, 240, 234, 0.14);
+  --on-ground:       #f1f0ea;
+  --on-ground-2:     rgba(241, 240, 234, 0.68);
+  --on-ground-3:     rgba(241, 240, 234, 0.42);
+
+  --paper:           #f1f0ea;
+  --paper-2:         #fbfaf6;
+  --paper-shade:     #dedcd2;
+  --ink:             #141414;
+  --ink-2:           #3b3b38;
+  --ink-3:           #6a685f;
+  --line-on-paper:   rgba(20, 20, 20, 0.18);
+
+  --accent:          #2f5bd8;
+  --accent-ink:      #ffffff;
+  --ok:              #2f7d4f;
+  --sale:            #b4691f;
+
+  --font-display:    'Bricolage Grotesque', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-print:      'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+
+  --radius:          6px;
+  --tear:            10px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--ground); scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--ground); color: var(--on-ground); font-family: var(--font-display); -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; overflow-x: clip; }
+h1, h2, h3, p, ul, ol, figure, dl, dd { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+a { color: inherit; }
+button, input { font: inherit; }
+img { max-width: 100%; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+/* A paper strip: torn along its top and bottom edge */
+.paper { position: relative; background: var(--paper); color: var(--ink); }
+.paper::before, .paper::after {
+  content: ''; position: absolute; left: 0; right: 0; height: var(--tear);
+  background: var(--paper); z-index: 2; pointer-events: none;
+  -webkit-mask-size: 20px 100%; mask-size: 20px 100%; -webkit-mask-position: 50% 0; mask-position: 50% 0;
+}
+.paper::before {
+  top: calc(var(--tear) * -1 + 1px);
+  -webkit-mask-image: conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg);
+  mask-image: conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg);
+}
+.paper::after {
+  bottom: calc(var(--tear) * -1 + 1px);
+  -webkit-mask-image: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg);
+  mask-image: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg);
+}
+
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }

@@ -1,0 +1,416 @@
+---
+/**
+ * ReceiptScanner.astro
+ * The hero scanner. A printer slab with a paper stub hanging out of the slot: drop or photograph a receipt on the stub,
+ * and the reading prints out underneath as a receipt. Guests get one free scan a day, then the sign-in gate.
+ * The upload, the guest limit and the save-to-vault button work exactly as before (POST /api/scan/upload, then /api/scan/identify).
+ * Text from the scan is always put on the page as text, never as markup.
+ */
+---
+
+<div id="receipt-widget" class="rs">
+  <div class="rs__slab">
+    <div class="rs__bar">
+      <span class="rs__name">Receipt scanner</span>
+      <span class="rs__state"><i id="rw-led" class="rs__led"></i><span id="rw-status" role="status">Ready</span></span>
+    </div>
+    <div class="rs__lip"></div>
+  </div>
+
+  <div id="rw-upload-zone" class="rs__stub" role="button" tabindex="0" aria-label="Photograph or choose a receipt to scan">
+    <div id="rw-scan-overlay" class="rs__scan" aria-hidden="true">
+      <i class="rs__scanline"></i>
+      <i class="rs__corner rs__corner--a"></i>
+      <i class="rs__corner rs__corner--b"></i>
+    </div>
+    <img id="rw-preview" class="rs__preview" src="" alt="" />
+    <div id="rw-placeholder" class="rs__ph">
+      <svg width="44" height="44" viewBox="0 0 44 44" fill="none" aria-hidden="true">
+        <path d="M6 14h7l3-4h12l3 4h7v22H6z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+        <circle cx="22" cy="24.5" r="6.5" stroke="currentColor" stroke-width="2.2"/>
+      </svg>
+      <p class="rs__ph-main">Photograph a receipt</p>
+      <p class="rs__ph-sub">or drop a photo here</p>
+    </div>
+    <input id="rw-file-input" type="file" accept="image/*" class="sr-only" tabindex="-1" aria-hidden="true" />
+  </div>
+
+  <div id="rw-result-panel" class="rs__panel">
+    <div class="rs__print">
+      <div id="rw-result-card" class="rs__receipt">
+        <header class="rs__head">
+          <div id="rw-merchant" class="rs__merchant"></div>
+          <div id="rw-merchant-meta" class="rs__meta"></div>
+        </header>
+        <div id="rw-items-header" class="rs__label"></div>
+        <div id="rw-items-list" class="rs__items"></div>
+        <div id="rw-totals" class="rs__totals"></div>
+        <div id="rw-warranty" class="rs__warranty">
+          <span class="rs__warranty-label">Suggested warranty</span>
+          <span id="rw-warranty-text" class="rs__warranty-text"></span>
+          <span class="rs__warranty-note">Check it against your receipt or the maker.</span>
+        </div>
+        <div id="rw-confidence-wrap" class="rs__conf">
+          <div class="rs__conf-top"><span class="rs__label">Read confidence</span><b id="rw-conf-pct"></b></div>
+          <div class="rs__conf-bar"><i id="rw-conf-fill"></i></div>
+          <p id="rw-conf-note" class="rs__conf-note"></p>
+        </div>
+        <div id="rw-notes" class="rs__notes"><p id="rw-notes-text"></p></div>
+        <div class="rs__barcode" aria-hidden="true"></div>
+      </div>
+    </div>
+
+    <div id="rw-gate" class="rs__gate">
+      <h3 id="rw-gate-heading" class="rs__gate-h"></h3>
+      <p id="rw-gate-body" class="rs__gate-p"></p>
+      <button id="rw-auth-btn" class="rs__btn" type="button">Save to my vault, free</button>
+      <p class="rs__gate-note">Takes 30 seconds. No card needed.</p>
+    </div>
+  </div>
+</div>
+
+<style is:global>
+  .rs { width: 100%; max-width: 520px; margin: 0 auto; }
+
+  /* The printer */
+  .rs__slab { position: relative; z-index: 3; background: var(--ground-2); border: 1px solid var(--line-on-ground); border-radius: 14px 14px 0 0; border-bottom: 0; }
+  .rs__bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 20px 18px; font-family: var(--font-print); font-size: 12px; color: var(--on-ground-2); }
+  .rs__name { letter-spacing: 0.06em; }
+  .rs__state { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+  .rs__state > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rs__led { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+  .rs--busy .rs__led { animation: rsBlink 0.7s steps(2, jump-none) infinite; }
+  .rs__lip { height: 12px; background: #060607; border-radius: 0 0 12px 12px; box-shadow: inset 0 3px 5px #000, 0 1px 0 var(--line-on-ground); }
+
+  /* The paper stub: this is the drop zone */
+  .rs__stub {
+    position: relative; z-index: 1; width: calc(100% - 40px); margin: -6px auto 0;
+    background: var(--paper); color: var(--ink);
+    padding: 34px 24px 40px; cursor: pointer; overflow: visible;
+    display: flex; flex-direction: column; align-items: center; gap: 14px;
+    animation: rsNudge 3.6s ease-in-out infinite; transition: padding 0.3s ease;
+  }
+  .rs__stub::after {
+    content: ''; position: absolute; left: 0; right: 0; bottom: -9px; height: 10px; background: var(--paper);
+    -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% 0 / 20px 100%;
+    mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% 0 / 20px 100%;
+  }
+  .rs__stub:hover { animation-play-state: paused; }
+  .rs__stub:focus-visible { outline: 3px solid var(--on-ground); outline-offset: 4px; }
+  .rs__stub.is-over { outline: 3px dashed var(--accent); outline-offset: 4px; }
+  .rs__stub.is-busy { animation: none; cursor: progress; }
+  .rs__ph { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 18px 12px; width: 100%; border: 2px dashed var(--line-on-paper); border-radius: var(--radius); text-align: center; }
+  .rs__ph svg { color: var(--ink-2); margin-bottom: 6px; }
+  .rs__ph-main { font-size: clamp(20px, 2.2vw, 24px); font-weight: 700; letter-spacing: -0.02em; }
+  .rs__ph-sub { font-family: var(--font-print); font-size: 12px; color: var(--ink-3); }
+  .rs__preview { display: none; width: 100%; max-height: 300px; object-fit: contain; border-radius: 4px; background: var(--paper-shade); }
+
+  .rs__scan { display: none; position: absolute; inset: 0; z-index: 4; overflow: hidden; pointer-events: none; }
+  .rs__scanline { position: absolute; left: 0; right: 0; top: 0; height: 3px; background: var(--accent); box-shadow: 0 0 14px 3px var(--accent); animation: rsScan 1.8s ease-in-out infinite alternate; }
+  .rs__corner { position: absolute; width: 24px; height: 24px; border: 0 solid var(--ink); }
+  .rs__corner--a { top: 10px; left: 10px; border-width: 3px 0 0 3px; }
+  .rs__corner--b { bottom: 10px; right: 10px; border-width: 0 3px 3px 0; }
+
+  /* The printed result */
+  .rs__panel { display: none; width: calc(100% - 40px); margin: 28px auto 0; }
+  .rs__print { padding-bottom: 12px; animation: rsPrint 1.2s steps(26, end) both; }
+  .rs__receipt {
+    position: relative; background: var(--paper); color: var(--ink);
+    padding: 28px clamp(18px, 4vw, 30px) 34px; font-family: var(--font-print); text-align: left;
+  }
+  .rs__receipt::after {
+    content: ''; position: absolute; left: 0; right: 0; bottom: -9px; height: 10px; background: var(--paper);
+    -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% 0 / 20px 100%;
+    mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% 0 / 20px 100%;
+  }
+  .rs__head { text-align: center; padding-bottom: 16px; border-bottom: 2px dashed var(--line-on-paper); }
+  .rs__merchant { font-family: var(--font-display); font-size: clamp(22px, 2.6vw, 28px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.05; overflow-wrap: anywhere; }
+  .rs__meta { margin-top: 10px; font-size: 12px; line-height: 1.7; color: var(--ink-3); overflow-wrap: anywhere; }
+  .rs__label { display: none; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); padding: 16px 0 8px; }
+  .rs__items { padding-bottom: 14px; border-bottom: 2px dashed var(--line-on-paper); }
+  .rw-item-row { display: flex; align-items: flex-start; gap: 10px; padding: 6px 0; font-size: 13px; line-height: 1.4; }
+  .rw-item-desc { flex: 0 1 auto; min-width: 0; overflow-wrap: anywhere; }
+  .rw-item-lead { flex: 1 1 12px; min-width: 12px; align-self: flex-end; margin-bottom: 5px; border-bottom: 1px dotted var(--ink-3); }
+  .rw-item-price { flex: none; text-align: right; font-weight: 600; }
+  .rw-item-meta { margin-top: 2px; font-size: 11px; color: var(--ink-3); }
+  .rw-item-orig { font-size: 11px; font-weight: 400; color: var(--ink-3); text-decoration: line-through; }
+  .rw-sale-badge { margin-left: 6px; padding: 1px 5px; font-size: 10px; font-weight: 700; letter-spacing: 0.08em; color: var(--sale); border: 1px solid var(--sale); border-radius: 2px; }
+  .rs__totals { padding: 14px 0 6px; display: flex; flex-direction: column; gap: 4px; }
+  .rw-total-row, .rw-savings-row { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; color: var(--ink-2); }
+  .rw-savings-row { color: var(--ok); font-weight: 600; }
+  .rw-total-final { display: flex; justify-content: space-between; gap: 12px; margin-top: 8px; padding-top: 10px; border-top: 2px solid var(--ink); font-size: 18px; font-weight: 700; }
+  .rw-payment { margin-top: 6px; font-size: 11px; letter-spacing: 0.08em; color: var(--ink-3); }
+
+  .rs__warranty { display: none; flex-direction: column; gap: 3px; margin: 16px 0 6px; padding: 12px 16px; background: var(--accent); color: var(--accent-ink); border-radius: 4px; transform: rotate(-1.2deg); }
+  .rs__warranty-label { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.85; }
+  .rs__warranty-text { font-family: var(--font-display); font-size: 18px; font-weight: 700; letter-spacing: -0.01em; }
+  .rs__warranty-note { font-size: 11px; opacity: 0.85; }
+
+  .rs__conf { display: none; flex-direction: column; gap: 8px; padding: 16px 0 4px; }
+  .rs__conf-top { display: flex; justify-content: space-between; align-items: baseline; }
+  .rs__conf-top .rs__label { display: block; padding: 0; }
+  .rs__conf-top b { font-size: 13px; }
+  .rs__conf-bar { height: 10px; background: var(--paper-shade); border-radius: 2px; overflow: hidden; }
+  .rs__conf-bar i { display: block; height: 100%; width: 0; background: var(--ink); transition: width 0.8s ease 0.6s; }
+  .rs__conf-note { font-size: 12px; line-height: 1.6; color: var(--ink-2); }
+  .rs__notes { display: none; padding-top: 10px; font-size: 12px; line-height: 1.7; color: var(--ink-3); }
+  .rs__barcode { height: 38px; margin-top: 20px; background: repeating-linear-gradient(90deg, var(--ink) 0 2px, transparent 2px 5px, var(--ink) 5px 6px, transparent 6px 10px, var(--ink) 10px 13px, transparent 13px 15px); opacity: 0.8; }
+
+  /* The sign-in gate */
+  .rs__gate { display: none; flex-direction: column; align-items: flex-start; gap: 14px; margin-top: 22px; padding: clamp(22px, 4vw, 32px); background: var(--ground-2); border: 1px solid var(--line-on-ground); border-radius: var(--radius); }
+  .rs__gate-h { font-size: clamp(24px, 3vw, 32px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.05; color: var(--on-ground); }
+  .rs__gate-p { font-size: 16px; line-height: 1.55; color: var(--on-ground-2); max-width: 40ch; }
+  .rs__gate-note { font-family: var(--font-print); font-size: 12px; color: var(--on-ground-3); }
+  .rs__btn {
+    display: inline-block; padding: 16px 28px; border: 0; border-radius: 999px; cursor: pointer;
+    background: var(--accent); color: var(--accent-ink); font-size: 17px; font-weight: 700; letter-spacing: -0.01em; line-height: 1;
+    transition: transform 0.15s ease;
+  }
+  .rs__btn:hover { transform: translateY(-1px); }
+  .rs__btn:focus-visible { outline: 3px solid var(--on-ground); outline-offset: 3px; }
+
+  @keyframes rsNudge { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(6px); } }
+  @keyframes rsScan { from { top: 0; } to { top: calc(100% - 3px); } }
+  @keyframes rsBlink { 0% { opacity: 1; } 100% { opacity: 0.15; } }
+  @keyframes rsPrint { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+  @media (prefers-reduced-motion: reduce) {
+    .rs__stub { animation: none; }
+    .rs__print { animation: none; }
+    .rs__scanline, .rs--busy .rs__led { animation: none; }
+    .rs__conf-bar i { transition: none; }
+  }
+</style>
+
+<script is:inline>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var root = $('receipt-widget');
+  var zone = $('rw-upload-zone'), fileInput = $('rw-file-input'), placeholder = $('rw-placeholder'), preview = $('rw-preview');
+  var statusEl = $('rw-status'), scanOverlay = $('rw-scan-overlay'), resultPanel = $('rw-result-panel');
+  if (!root || !zone || !fileInput) return;
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined && text !== null) e.textContent = text;
+    return e;
+  }
+  function pair(cls, left, right) {
+    var r = el('div', cls);
+    r.appendChild(el('span', null, left));
+    r.appendChild(el('span', null, right));
+    return r;
+  }
+  function setStatus(msg) { statusEl.textContent = msg || 'Ready'; }
+  function setBusy(on) {
+    root.classList.toggle('rs--busy', on);
+    zone.classList.toggle('is-busy', on);
+    scanOverlay.style.display = on ? 'block' : 'none';
+  }
+  function fmt(amount, currency) {
+    if (!amount) return '';
+    var sym = { NZD: 'NZ$', AUD: 'A$', GBP: '£', USD: '$', EUR: '€' };
+    return (sym[currency] || (currency ? currency + ' ' : '')) + Number(amount).toFixed(2);
+  }
+  function fmtDate(d) {
+    if (!d) return '';
+    try { return new Date(d).toLocaleDateString('en-NZ', { day: 'numeric', month: 'short', year: 'numeric' }); }
+    catch (e) { return String(d); }
+  }
+  function scrollToResult() {
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    try { resultPanel.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }); } catch (e) {}
+  }
+
+  function markResult() {
+    var hs = document.querySelector('.hs');
+    if (hs) hs.classList.add('hs--result');
+  }
+
+  function showGate(heading, body, button) {
+    $('rw-gate-heading').textContent = heading;
+    $('rw-gate-body').textContent = body;
+    $('rw-auth-btn').textContent = button;
+    $('rw-gate').style.display = 'flex';
+  }
+
+  function showResult(data) {
+    $('rw-merchant').textContent = data.merchant || 'Receipt scanned';
+
+    var parts = [];
+    if (data.merchant_branch) parts.push(data.merchant_branch);
+    if (data.merchant_gst) parts.push('GST No. ' + data.merchant_gst);
+    if (data.date) parts.push(fmtDate(data.date));
+    if (data.time) parts.push(data.time);
+    if (data.category) parts.push(data.category);
+    if (data.receipt_number) parts.push('Ref ' + data.receipt_number);
+    $('rw-merchant-meta').textContent = parts.join(' · ');
+
+    var items = data.items || [];
+    var header = $('rw-items-header');
+    if (items.length) { header.textContent = 'Items (' + items.length + ')'; header.style.display = 'block'; }
+
+    var list = $('rw-items-list');
+    list.textContent = '';
+    items.forEach(function (item) {
+      var price = item.line_total || item.unit_price || item.amount || 0;
+      var qty = item.quantity || 1;
+      var row = el('div', 'rw-item-row');
+      var desc = el('div', 'rw-item-desc');
+      desc.appendChild(el('div', null, item.description || ''));
+      var meta = [];
+      if (item.category) meta.push(item.category);
+      if (qty > 1) meta.push('Qty ' + qty);
+      if (meta.length || item.is_on_sale) {
+        var m = el('div', 'rw-item-meta', meta.join(' · '));
+        if (item.is_on_sale) m.appendChild(el('span', 'rw-sale-badge', 'SALE'));
+        desc.appendChild(m);
+      }
+      row.appendChild(desc);
+      row.appendChild(el('span', 'rw-item-lead'));
+      var pr = el('div', 'rw-item-price');
+      pr.appendChild(el('div', null, fmt(price, data.currency)));
+      if (item.original_price) pr.appendChild(el('div', 'rw-item-orig', fmt(item.original_price, data.currency)));
+      row.appendChild(pr);
+      list.appendChild(row);
+    });
+
+    var totals = $('rw-totals');
+    totals.textContent = '';
+    if (data.tax_amount) totals.appendChild(pair('rw-total-row', (data.tax_label || 'Tax') + ' included', fmt(data.tax_amount, data.currency)));
+    if (data.savings_total) totals.appendChild(pair('rw-savings-row', 'You saved', fmt(data.savings_total, data.currency)));
+    totals.appendChild(pair('rw-total-final', 'Total paid', data.total_display || ''));
+    if (data.payment_method && data.payment_method !== 'unknown') totals.appendChild(el('div', 'rw-payment', String(data.payment_method).toUpperCase()));
+
+    if (data.warranty_expiry || data.warranty_years) {
+      var w = data.warranty_years ? data.warranty_years + ' year warranty' : '';
+      if (data.warranty_expiry) w += (w ? ', expires ' : 'Expires ') + fmtDate(data.warranty_expiry);
+      $('rw-warranty-text').textContent = w;
+      $('rw-warranty').style.display = 'flex';
+    }
+
+    var confMap = { High: 94, Medium: 65, Low: 32 };
+    var confNotes = {
+      High: 'Strong match. The reading is very likely right.',
+      Medium: 'Good match. Check the items and totals for any slips.',
+      Low: 'Low confidence. The receipt may be unclear, so check the details.'
+    };
+    var score = confMap[data.confidence] || 70;
+    $('rw-confidence-wrap').style.display = 'flex';
+    $('rw-conf-pct').textContent = (data.confidence || 'Good') + ' ' + score + '%';
+    $('rw-conf-note').textContent = confNotes[data.confidence] || confNotes.High;
+    var fill = $('rw-conf-fill');
+    fill.style.width = '0';
+    setTimeout(function () { fill.style.width = score + '%'; }, 60);
+
+    if (data.notes) {
+      $('rw-notes-text').textContent = data.notes;
+      $('rw-notes').style.display = 'block';
+    }
+
+    resultPanel.style.display = 'block';
+    markResult();
+    showGate('Save this receipt to your vault.', 'Create a free account to keep every receipt you scan, searchable and ready for the day something goes wrong.', 'Save to my vault, free');
+    scrollToResult();
+  }
+
+  async function handleFile(file) {
+    placeholder.style.display = 'none';
+    preview.src = URL.createObjectURL(file);
+    preview.style.display = 'block';
+    setBusy(true);
+    setStatus('Removing location data');
+
+    try {
+      var stripped = await stripExif(file);
+      setStatus('Uploading');
+      var fd = new FormData();
+      fd.append('file', stripped);
+      var upRes = await fetch('/api/scan/upload', { method: 'POST', body: fd });
+      var upData = await upRes.json();
+      if (upData.error) throw new Error(upData.error);
+
+      setStatus('Reading receipt');
+      var identRes = await fetch('/api/scan/identify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ key: upData.key, mode: 'guest' })
+      });
+      var identData = await identRes.json();
+
+      if (identData.guest_limit || identData.credits_exhausted) {
+        setBusy(false);
+        setStatus('Free scan used');
+        resultPanel.style.display = 'block';
+        markResult();
+        $('rw-result-card').parentNode.style.display = 'none';
+        showGate("That's your free scan for today.", 'Create a free account to keep scanning and keep every receipt you scan.', 'Create your free account');
+        scrollToResult();
+        return;
+      }
+      if (identData.error) throw new Error(identData.error);
+
+      setBusy(false);
+      setStatus('Done');
+      if (identData.id) {
+        try { localStorage.setItem('gr_pending_scan', identData.id); } catch (e) {}
+      }
+      showResult(identData);
+    } catch (err) {
+      setBusy(false);
+      setStatus('Something went wrong. Try again.');
+      console.error(err);
+    }
+  }
+
+  function stripExif(file) {
+    return new Promise(function (resolve, reject) {
+      var img = new Image();
+      var url = URL.createObjectURL(file);
+      img.onload = function () {
+        try {
+          var canvas = document.createElement('canvas');
+          canvas.width = img.naturalWidth; canvas.height = img.naturalHeight;
+          var ctx = canvas.getContext('2d');
+          if (!ctx) throw new Error('Canvas unavailable');
+          ctx.drawImage(img, 0, 0);
+          canvas.toBlob(function (blob) {
+            URL.revokeObjectURL(url);
+            if (!blob) { reject(new Error('toBlob failed')); return; }
+            resolve(new File([blob], file.name, { type: 'image/jpeg', lastModified: Date.now() }));
+          }, 'image/jpeg', 0.92);
+        } catch (e) { URL.revokeObjectURL(url); reject(e); }
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('Image load failed')); };
+      img.src = url;
+    });
+  }
+
+  zone.addEventListener('click', function () { if (!zone.classList.contains('is-busy')) fileInput.click(); });
+  zone.addEventListener('keydown', function (e) {
+    if ((e.key === 'Enter' || e.key === ' ') && !zone.classList.contains('is-busy')) { e.preventDefault(); fileInput.click(); }
+  });
+  zone.addEventListener('dragover', function (e) { e.preventDefault(); zone.classList.add('is-over'); });
+  zone.addEventListener('dragleave', function () { zone.classList.remove('is-over'); });
+  zone.addEventListener('drop', function (e) {
+    e.preventDefault(); zone.classList.remove('is-over');
+    var file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (file) handleFile(file);
+  });
+  fileInput.addEventListener('change', function () {
+    var file = fileInput.files && fileInput.files[0];
+    if (file) handleFile(file);
+  });
+
+  var authBtn = $('rw-auth-btn');
+  if (authBtn) {
+    authBtn.addEventListener('click', function () {
+      var pending = '';
+      try { pending = localStorage.getItem('gr_pending_scan') || ''; } catch (e) {}
+      var url = 'https://gaukauth.com?from=gaukreceipts.com&next=/receipts';
+      if (pending) url += '&pending_scan=' + encodeURIComponent(pending);
+      window.location.href = url;
+    });
+  }
+})();
+</script>

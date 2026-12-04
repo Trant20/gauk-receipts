@@ -1,0 +1,30 @@
+---
+/**
+ * MobileBar.astro
+ * Phone tab bar: scan, how it works, log in.
+ */
+const LOGIN_URL = 'https://gaukauth.com?from=gaukreceipts.com&next=/receipts';
+---
+
+<nav id="mobile-tab-bar" class="mb" aria-label="Quick links">
+  <a class="mb__a" href="#top">
+    <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true"><path d="M3 7h4l1.5-2.2h5L15 7h4v11H3z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="11" cy="12.5" r="3.2" stroke="currentColor" stroke-width="1.6"/></svg>
+    Scan
+  </a>
+  <a class="mb__a" href="#how-it-works">
+    <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="8.5" stroke="currentColor" stroke-width="1.6"/><path d="M11 10v5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="11" cy="7" r="1" fill="currentColor"/></svg>
+    How it works
+  </a>
+  <a class="mb__a" href={LOGIN_URL}>
+    <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true"><circle cx="11" cy="7.5" r="3.6" stroke="currentColor" stroke-width="1.6"/><path d="M3.5 18.5c0-3.5 3.4-6 7.5-6s7.5 2.5 7.5 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    Log in
+  </a>
+</nav>
+
+<style is:global>
+  .mb { display: none; position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; background: color-mix(in srgb, var(--ground) 94%, transparent); border-top: 1px solid var(--line-on-ground); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); padding-bottom: env(safe-area-inset-bottom, 0); }
+  .mb__a { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; height: 58px; font-size: 12px; font-weight: 600; text-decoration: none; color: var(--on-ground-2); }
+  .mb__a:last-child { color: var(--on-ground); }
+  .mb__a:focus-visible { outline: 3px solid var(--on-ground); outline-offset: -3px; }
+  @media (max-width: 640px) { .mb { display: flex; } }
+</style>

@@ -1,0 +1,42 @@
+---
+/**
+ * SiteNav.astro
+ * Logo top left, links and the Log in pill top right. Both fade out once the page is scrolled, and the phone tab bar takes over.
+ */
+const LOGIN_URL = 'https://gaukauth.com?from=gaukreceipts.com&next=/receipts';
+---
+
+<a id="site-logo" class="sn__logo" href="/" aria-label="GAUK Receipts home">
+  <img src="/logo.png" alt="GAUK Receipts" width="160" height="48" />
+</a>
+<nav id="desktop-nav" class="sn" aria-label="Main">
+  <a class="sn__link" href="#how-it-works">How it works</a>
+  <a class="sn__link" href="#faq">Questions</a>
+  <a class="sn__pill" href={LOGIN_URL}>Log in</a>
+</nav>
+
+<style is:global>
+  .sn__logo { position: fixed; top: 0; left: 0; z-index: 20; display: block; padding: 24px clamp(20px, 5vw, 56px); transition: opacity 0.3s ease; }
+  .sn__logo img { display: block; width: clamp(120px, 14vw, 160px); height: auto; }
+  .sn { position: fixed; top: 0; right: 0; z-index: 20; display: flex; align-items: center; gap: 28px; padding: 24px clamp(20px, 5vw, 56px); transition: opacity 0.3s ease; }
+  .sn__link { font-size: 16px; font-weight: 600; letter-spacing: -0.01em; text-decoration: none; color: var(--on-ground-2); }
+  .sn__link:hover { color: var(--on-ground); }
+  .sn__pill { display: inline-block; padding: 12px 24px; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-size: 16px; font-weight: 700; letter-spacing: -0.01em; line-height: 1; text-decoration: none; transition: transform 0.15s ease; }
+  .sn__pill:hover { transform: translateY(-1px); }
+  .sn__link:focus-visible, .sn__pill:focus-visible, .sn__logo:focus-visible { outline: 3px solid var(--on-ground); outline-offset: 3px; }
+  @media (max-width: 640px) { .sn { display: none; } }
+</style>
+
+<script is:inline>
+(function () {
+  var nav = document.getElementById('desktop-nav');
+  var logo = document.getElementById('site-logo');
+  if (!nav) return;
+  window.addEventListener('scroll', function () {
+    var away = window.scrollY > 20;
+    nav.style.opacity = away ? '0' : '1';
+    nav.style.pointerEvents = away ? 'none' : 'auto';
+    if (logo) { logo.style.opacity = away ? '0' : '1'; logo.style.pointerEvents = away ? 'none' : 'auto'; }
+  }, { passive: true });
+})();
+</script>
