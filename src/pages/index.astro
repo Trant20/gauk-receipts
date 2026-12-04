@@ -1,12 +1,13 @@
 ---
 /**
- * The Receipts landing page: the scanner first, then the desk scene, how it works, questions, and a closing sign-up band.
+ * The Receipts landing page: the scanner first, then the desk scene, how it works, who it is for, questions, and a closing sign-up band.
  * Title, description and the accent colour come from GMC (Receipts > Settings > Hero).
  */
 import Landing from '../layouts/Landing.astro';
 import HeroScan from '../components/HeroScan.astro';
 import DeskScene from '../components/DeskScene.astro';
 import HowItWorksScroll from '../components/HowItWorksScroll.astro';
+import UseCases from '../components/UseCases.astro';
 import Faq from '../components/Faq.astro';
 import ClosingBand from '../components/ClosingBand.astro';
 import SiteFooter from '../components/SiteFooter.astro';
@@ -35,6 +36,7 @@ const jsonLd = [
   <HeroScan />
   <DeskScene />
   <HowItWorksScroll />
+  <UseCases />
   <Faq />
   <ClosingBand />
   <SiteFooter />
