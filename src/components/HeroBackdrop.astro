@@ -1,24 +1,39 @@
 ---
 /**
  * HeroBackdrop.astro
- * The hero background: a huge rubber-stamp VOID in the site accent colour, sitting quietly behind the headline.
- * It is decoration only (hidden from screen readers) and follows the accent colour set in GMC.
+ * The hero background. With a picture saved in GMC (Receipts > Settings > Hero Images) it shows the picture under a dark
+ * layer (the Darkness setting). With none saved it shows a huge rubber-stamp VOID in the site accent colour.
+ * It is decoration only (hidden from screen readers).
  */
+import { loadHeroBackground } from '../lib/hero-bg-load';
+
+const bg = await loadHeroBackground(Astro.request);
 ---
 
-<div class="hbg" aria-hidden="true">
-  <svg width="0" height="0" class="hbg__defs" focusable="false">
-    <filter id="hs-rough" x="-5%" y="-5%" width="110%" height="110%">
-      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="4" result="n" />
-      <feDisplacementMap in="SourceGraphic" in2="n" scale="5" />
-      <feComponentTransfer><feFuncA type="discrete" tableValues="0 1 1 1 1 1 1 1" /></feComponentTransfer>
-    </filter>
-  </svg>
-  <div class="hbg__stamp">VOID</div>
+<div class="hbg" aria-hidden="true" style={`--overlay:${bg.overlay}%`}>
+  {bg.image ? (
+    <>
+      <img class="hbg__img" src={bg.image} alt="" fetchpriority="high" decoding="async" />
+      <div class="hbg__shade"></div>
+    </>
+  ) : (
+    <>
+      <svg width="0" height="0" class="hbg__defs" focusable="false">
+        <filter id="hs-rough" x="-5%" y="-5%" width="110%" height="110%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="4" result="n" />
+          <feDisplacementMap in="SourceGraphic" in2="n" scale="5" />
+          <feComponentTransfer><feFuncA type="discrete" tableValues="0 1 1 1 1 1 1 1" /></feComponentTransfer>
+        </filter>
+      </svg>
+      <div class="hbg__stamp">VOID</div>
+    </>
+  )}
 </div>
 
 <style is:global>
   .hbg { position: absolute; z-index: -1; top: 0; bottom: 0; left: 50%; width: 100vw; margin-left: -50vw; overflow: hidden; pointer-events: none; }
+  .hbg__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .hbg__shade { position: absolute; inset: 0; background: color-mix(in srgb, var(--ground) var(--overlay), transparent); }
   .hbg__defs { position: absolute; }
   .hbg__stamp {
     position: absolute; left: 38%; top: 50%; transform: translate(-50%, -50%) rotate(-11deg);
