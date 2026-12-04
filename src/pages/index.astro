@@ -1,22 +1,41 @@
 ---
-import Layout from '../layouts/Layout.astro';
-import Hero from '../components/Hero.astro';
-import HowItWorks from '../components/HowItWorks.astro';
-import Footer from '../components/Footer.astro';
+/**
+ * The Receipts landing page: the scanner first, then a sample vault, how it works, questions, and a closing sign-up band.
+ * Title, description and the accent colour come from GMC (Receipts > Settings > Hero).
+ */
+import Landing from '../layouts/Landing.astro';
+import HeroScan from '../components/HeroScan.astro';
+import SampleVault from '../components/SampleVault.astro';
+import HowItWorksScroll from '../components/HowItWorksScroll.astro';
+import Faq from '../components/Faq.astro';
+import ClosingBand from '../components/ClosingBand.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import { loadPageCopy } from '../lib/page-copy-load';
+import { SITE_NAME, SITE_URL } from '../lib/constants';
+
+const copy = await loadPageCopy(Astro.request);
+
+const jsonLd = [
+  { '@context': 'https://schema.org', '@type': 'Organization', name: 'GAUK Media', url: 'https://gaukmedia.com' },
+  { '@context': 'https://schema.org', '@type': 'WebSite', name: SITE_NAME, url: SITE_URL },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: SITE_NAME,
+    url: SITE_URL,
+    description: copy.seo_description,
+    applicationCategory: 'BusinessApplication',
+    operatingSystem: 'Any',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  },
+];
 ---
 
-<Layout>
-  <Hero />
-  <HowItWorks />
-  <Footer />
-</Layout>
-
-<script is:inline>
-  // Only check session once — if returned from gaukauth (has ?checked=1), show page
-  if (!window.location.search.includes('checked=1')) {
-    var fallback = window.location.origin + window.location.pathname + '?checked=1'
-    window.location.href = 'https://gaukauth.com/api/check?next=' + 
-      encodeURIComponent('https://gaukantiques.com/receipts') + 
-      '&fallback=' + encodeURIComponent(fallback)
-  }
-</script>
+<Landing title={copy.seo_title} description={copy.seo_description} accent={copy.accent} jsonLd={jsonLd}>
+  <HeroScan />
+  <SampleVault />
+  <HowItWorksScroll />
+  <Faq />
+  <ClosingBand />
+  <SiteFooter />
+</Landing>
