@@ -5,12 +5,14 @@
  * Text comes from GMC (Receipts > Settings > Hero); page-copy.ts holds the defaults.
  */
 import ReceiptScanner from './ReceiptScanner.astro';
+import HeroBackdrop from './HeroBackdrop.astro';
 import { loadPageCopy } from '../lib/page-copy-load';
 
 const copy = await loadPageCopy(Astro.request);
 ---
 
 <main id="top" class="hs">
+  <HeroBackdrop />
   <div id="hero-content" class="hs__copy">
     <h1 class="hs__h">{copy.hero_headline}</h1>
     <p class="hs__sub">{copy.hero_subtext}</p>
@@ -35,8 +37,8 @@ const copy = await loadPageCopy(Astro.request);
     column-gap: clamp(32px, 6vw, 96px); align-items: center;
   }
   .hs__h {
-    font-size: clamp(46px, 7.6vw, 116px); line-height: 0.92; font-weight: 800; letter-spacing: -0.045em;
-    text-wrap: balance; max-width: 9ch;
+    font-size: clamp(44px, 6.6vw, 100px); line-height: 0.94; font-weight: 800; letter-spacing: -0.04em;
+    text-wrap: balance; max-width: 12ch;
   }
   .hs__sub { margin-top: clamp(20px, 3vw, 36px); font-size: clamp(19px, 2vw, 28px); line-height: 1.3; font-weight: 500; letter-spacing: -0.015em; color: var(--on-ground-2); max-width: 22ch; text-wrap: balance; }
   .hs__ticks { margin-top: clamp(24px, 3.4vw, 40px); display: flex; flex-wrap: wrap; gap: 10px 22px; font-family: var(--font-print); font-size: 13px; color: var(--on-ground-2); }

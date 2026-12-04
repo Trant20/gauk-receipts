@@ -22,8 +22,9 @@
   --ok:              #2f7d4f;
   --sale:            #b4691f;
 
-  --font-display:    'Bricolage Grotesque', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display:    'Schibsted Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-print:      'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  --font-stamp:      'Black Ops One', Impact, 'Arial Black', sans-serif;
 
   --radius:          6px;
   --tear:            10px;

@@ -1,0 +1,31 @@
+---
+/**
+ * HeroBackdrop.astro
+ * The hero background: a huge rubber-stamp VOID in the site accent colour, sitting quietly behind the headline.
+ * It is decoration only (hidden from screen readers) and follows the accent colour set in GMC.
+ */
+---
+
+<div class="hbg" aria-hidden="true">
+  <svg width="0" height="0" class="hbg__defs" focusable="false">
+    <filter id="hs-rough" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="4" result="n" />
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="5" />
+      <feComponentTransfer><feFuncA type="discrete" tableValues="0 1 1 1 1 1 1 1" /></feComponentTransfer>
+    </filter>
+  </svg>
+  <div class="hbg__stamp">VOID</div>
+</div>
+
+<style is:global>
+  .hbg { position: absolute; z-index: -1; top: 0; bottom: 0; left: 50%; width: 100vw; margin-left: -50vw; overflow: hidden; pointer-events: none; }
+  .hbg__defs { position: absolute; }
+  .hbg__stamp {
+    position: absolute; left: 38%; top: 50%; transform: translate(-50%, -50%) rotate(-11deg);
+    filter: url(#hs-rough);
+    font-family: var(--font-stamp); font-size: clamp(88px, 22vw, 300px); line-height: 0.9; letter-spacing: 0.04em;
+    color: var(--accent); border: clamp(8px, 1.4vw, 22px) solid var(--accent); border-radius: clamp(12px, 2vw, 30px);
+    padding: 0.06em 0.18em 0.1em; opacity: 0.14; white-space: nowrap;
+  }
+  @media (max-width: 899px) { .hbg__stamp { left: 50%; top: 34%; } }
+</style>
