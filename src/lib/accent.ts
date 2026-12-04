@@ -20,5 +20,5 @@ export function accentInk(hex: string): string {
 }
 
 export function accentVars(hex: string): string {
-  return ':root{--accent:' + hex + ';--accent-ink:' + accentInk(hex) + ';}';
+  return 'html:root{--accent:' + hex + ';--accent-ink:' + accentInk(hex) + ';}';
 }
