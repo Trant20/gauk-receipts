@@ -91,9 +91,9 @@
     animation: rsNudge 3.6s ease-in-out infinite; transition: padding 0.3s ease;
   }
   .rs__stub::after {
-    content: ''; position: absolute; left: 0; right: 0; bottom: -9px; height: 10px; background: var(--paper);
-    -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% 0 / 20px 100%;
-    mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% 0 / 20px 100%;
+    content: ''; position: absolute; left: 0; right: 0; bottom: calc(var(--tear) * -1 + 1px); height: var(--tear); background: var(--paper);
+    -webkit-mask: var(--tear-edge) 0 0 / 1600px 100% repeat-x;
+    mask: var(--tear-edge) 0 0 / 1600px 100% repeat-x;
   }
   .rs__stub:hover { animation-play-state: paused; }
   .rs__stub:focus-visible { outline: 3px solid var(--on-ground); outline-offset: 4px; }
@@ -119,9 +119,9 @@
     padding: 28px clamp(18px, 4vw, 30px) 34px; font-family: var(--font-print); text-align: left;
   }
   .rs__receipt::after {
-    content: ''; position: absolute; left: 0; right: 0; bottom: -9px; height: 10px; background: var(--paper);
-    -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% 0 / 20px 100%;
-    mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% 0 / 20px 100%;
+    content: ''; position: absolute; left: 0; right: 0; bottom: calc(var(--tear) * -1 + 1px); height: var(--tear); background: var(--paper);
+    -webkit-mask: var(--tear-edge) -420px 0 / 1600px 100% repeat-x;
+    mask: var(--tear-edge) -420px 0 / 1600px 100% repeat-x;
   }
   .rs__head { text-align: center; padding-bottom: 16px; border-bottom: 2px dashed var(--line-on-paper); }
   .rs__merchant { font-family: var(--font-display); font-size: clamp(22px, 2.6vw, 28px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.05; overflow-wrap: anywhere; }
