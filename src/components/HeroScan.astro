@@ -52,7 +52,11 @@ const copy = await loadPageCopy(Astro.request);
   }
   @media (max-width: 899px) {
     .hs { grid-template-columns: minmax(0, 1fr); row-gap: 40px; align-items: start; min-height: 0; padding-top: clamp(84px, 12vh, 120px); }
-    .hs__h { max-width: none; }
-    .hs__sub { max-width: none; }
+    /* Phones: headline, scanner, then subhead and ticks */
+    .hs__copy { display: contents; }
+    .hs__h { order: 1; max-width: none; }
+    .hs__scan { order: 2; }
+    .hs__sub { order: 3; max-width: none; margin-top: 0; }
+    .hs__ticks { order: 4; margin-top: -16px; }
   }
 </style>
