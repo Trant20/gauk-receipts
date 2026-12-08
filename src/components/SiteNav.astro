@@ -16,9 +16,9 @@ const LOGIN_URL = 'https://gaukauth.com?from=gaukreceipts.com&next=/receipts';
 </nav>
 
 <style is:global>
-  .sn__logo { position: fixed; top: 0; left: 0; z-index: 20; display: block; padding: 24px clamp(20px, 5vw, 56px); transition: opacity 0.3s ease; }
+  .sn__logo { position: fixed; top: var(--nb-offset, 0px); left: 0; z-index: 20; display: block; padding: 24px clamp(20px, 5vw, 56px); transition: opacity 0.3s ease; }
   .sn__logo img { display: block; width: clamp(120px, 14vw, 160px); height: auto; }
-  .sn { position: fixed; top: 0; right: 0; z-index: 20; display: flex; align-items: center; gap: 28px; padding: 24px clamp(20px, 5vw, 56px); transition: opacity 0.3s ease; }
+  .sn { position: fixed; top: var(--nb-offset, 0px); right: 0; z-index: 20; display: flex; align-items: center; gap: 28px; padding: 24px clamp(20px, 5vw, 56px); transition: opacity 0.3s ease; }
   .sn__link { font-size: 16px; font-weight: 600; letter-spacing: -0.01em; text-decoration: none; color: var(--on-ground-2); }
   .sn__link:hover { color: var(--on-ground); }
   .sn__pill { display: inline-block; padding: 12px 24px; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-size: 16px; font-weight: 700; letter-spacing: -0.01em; line-height: 1; text-decoration: none; transition: transform 0.15s ease; }

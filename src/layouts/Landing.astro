@@ -6,6 +6,7 @@
  */
 import '../styles/receipt.css';
 import SiteNav from '../components/SiteNav.astro';
+import NetworkBar from '../components/NetworkBar.astro';
 import MobileBar from '../components/MobileBar.astro';
 import { accentVars } from '../lib/accent';
 import { SITE_NAME, SITE_URL } from '../lib/constants';
@@ -59,6 +60,7 @@ const ldJson = jsonLd.map(o => JSON.stringify(o).replace(/</g, '\\u003c'));
   {ldJson.map(j => <script is:inline type="application/ld+json" set:html={j} />)}
 </head>
 <body>
+  <NetworkBar />
   <SiteNav />
   <slot />
   <MobileBar />

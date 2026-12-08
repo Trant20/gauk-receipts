@@ -1,0 +1,103 @@
+---
+// gi-gr-p1-network-bar: tabs above the page header that send visitors between the GAUK sites. Managed in GMC.
+import { getNetworkBar } from '../lib/network-bar'
+import { SITE_ID } from '../lib/constants'
+
+const bar = await getNetworkBar()
+const here = Astro.url.hostname.replace(/^www\./, '')
+const hostOf = (u: string) => {
+  try { return new URL(u).hostname.replace(/^www\./, '') } catch { return '' }
+}
+const active = bar.links.findIndex(l => (SITE_ID && l.site_id === SITE_ID) || hostOf(l.url) === here)
+const activeName = bar.links[active]?.name ?? 'GAUK Network'
+const activeColour = bar.links[active]?.colour ?? 'var(--nb-dim)'
+---
+{bar.links.length > 0 && (
+  <>
+    <link rel="stylesheet" href={bar.fontUrl} />
+    <div class="nb-bar" style={`--nb-bg:${bar.background};--nb-font:'${bar.font}', sans-serif`}>
+      <nav class="nb-tabs" aria-label="GAUK Network">
+        {bar.links.map((l, i) => (
+          <a class={i === active ? 'nb-tab is-active' : 'nb-tab'} href={l.url} target="_blank" rel="noopener"
+             style={`--nb-colour:${l.colour}`} aria-current={i === active ? 'true' : undefined}>{l.name}</a>
+        ))}
+      </nav>
+      <span class="nb-label">The GAUK Network</span>
+      <div class="nb-mobile">
+        <button type="button" class="nb-toggle" aria-expanded="false" aria-controls="nb-list" style={`--nb-colour:${activeColour}`}>
+          <span>{activeName}</span>
+          <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" /></svg>
+        </button>
+        <ul id="nb-list" class="nb-list" hidden>
+          {bar.links.map((l, i) => (
+            <li><a class={i === active ? 'nb-item is-active' : 'nb-item'} href={l.url} target="_blank" rel="noopener" style={`--nb-colour:${l.colour}`}>{l.name}</a></li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </>
+)}
+
+<style is:global>
+  :root { --nb-h: 34px; --nb-offset: var(--nb-h); }
+  .nb-bar {
+    --nb-dim: color-mix(in srgb, white 55%, var(--nb-bg)); --nb-hover: white;
+    --nb-active-bg: color-mix(in srgb, black 35%, var(--nb-bg)); --nb-edge: color-mix(in srgb, white 12%, var(--nb-bg));
+    position: relative; z-index: 110; height: var(--nb-h); display: flex; align-items: stretch; justify-content: space-between;
+    padding: 0 40px; background: var(--nb-bg); font-family: var(--nb-font); font-size: 13px; font-weight: 600;
+  }
+  .nb-tabs { display: flex; align-items: stretch; }
+  .nb-tab {
+    display: flex; align-items: center; padding: 0 18px; border-top: 2px solid transparent; border-radius: 0;
+    color: var(--nb-dim); text-decoration: none; white-space: nowrap; transition: color .15s;
+  }
+  .nb-tab:hover { color: var(--nb-hover); }
+  .nb-tab.is-active { border-top-color: var(--nb-colour); color: var(--nb-colour); background: var(--nb-active-bg); }
+  .nb-label { align-self: center; color: var(--nb-dim); font-weight: 500; letter-spacing: .02em; }
+  .nb-mobile { display: none; }
+  .nb-tab:focus-visible, .nb-toggle:focus-visible, .nb-item:focus-visible { outline: 2px solid var(--nb-colour); outline-offset: -2px; }
+  @media (max-width: 640px) {
+    .nb-bar { padding: 0; }
+    .nb-tabs, .nb-label { display: none; }
+    .nb-mobile { display: block; width: 100%; }
+    .nb-toggle {
+      width: 100%; height: 100%; display: flex; align-items: center; justify-content: space-between; padding: 0 16px;
+      background: transparent; border: 0; border-top: 2px solid var(--nb-colour); border-radius: 0;
+      color: var(--nb-colour); font: inherit; cursor: pointer;
+    }
+    .nb-list { position: absolute; top: 100%; left: 0; right: 0; list-style: none; margin: 0; padding: 0; background: var(--nb-bg); border-bottom: 1px solid var(--nb-edge); }
+    .nb-item {
+      display: flex; align-items: center; min-height: 48px; padding: 0 16px; border-left: 2px solid transparent;
+      color: var(--nb-dim); text-decoration: none;
+    }
+    .nb-item.is-active { border-left-color: var(--nb-colour); color: var(--nb-colour); }
+  }
+</style>
+
+<script>
+  const bar = document.querySelector<HTMLElement>('.nb-bar')
+  if (bar) {
+    const root = document.documentElement
+    const toggle = bar.querySelector<HTMLButtonElement>('.nb-toggle')
+    const list = bar.querySelector<HTMLElement>('.nb-list')
+
+    // The page nav is fixed to the top of the screen. Keep it just under the bar, and slide it up as the bar scrolls away.
+    let frame = 0
+    const sync = () => {
+      frame = 0
+      root.style.setProperty('--nb-offset', Math.max(0, bar.offsetHeight - window.scrollY) + 'px')
+    }
+    window.addEventListener('scroll', () => { if (!frame) frame = requestAnimationFrame(sync) }, { passive: true })
+    window.addEventListener('resize', sync)
+    sync()
+
+    const setOpen = (open: boolean) => {
+      if (!toggle || !list) return
+      toggle.setAttribute('aria-expanded', String(open))
+      list.hidden = !open
+    }
+    toggle?.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'))
+    document.addEventListener('click', e => { if (!bar.contains(e.target as Node)) setOpen(false) })
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') setOpen(false) })
+  }
+</script>
