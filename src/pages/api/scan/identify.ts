@@ -6,6 +6,7 @@ import { getPromptConfig } from '../../../lib/ai';
 import { spendCredits, refundSpend } from '../../../lib/spend';
 import { getCreditCost } from '../../../lib/credit-costs';
 import { callClaude, textOf } from '../../../lib/ai-call';
+import { hasMemberMarker } from '../../../lib/member-marker';
 
 const GUEST_SCAN_LIMIT = 1;
 const GUEST_SCAN_TTL   = 60 * 60 * 24; // 24 hours
@@ -97,6 +98,11 @@ export const POST: APIRoute = async ({ request }) => {
 
     } else {
       // Guest — enforce limit via KV
+      // A browser that has signed in here before is not a guest: it is sent to sign in, so logging out
+      // does not bring the free scan back.
+      if (hasMemberMarker(request.headers.get('Cookie'))) {
+        return json({ error: 'Sign in to keep scanning.', guest_limit: true }, 429);
+      }
       const kv = cfEnv.SESSION;
       const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
       const kvKey = `gi_guest_scan:${ip}`;
